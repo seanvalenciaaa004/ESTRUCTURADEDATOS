@@ -4,7 +4,7 @@ import estructuras.ListaEnlazada;import java.util.*;
 public class Estudiante extends Persona{
  private int semestre;private final Double[][] notas=new Double[10][20];private final String[][] codigos=new String[10][20];private final ListaEnlazada<String> historial=new ListaEnlazada<>();
  public record NotaAnterior(int semestre,int columna,Double valor,String codigo){}
- public Estudiante(String n,String id,String e,int s){super(n,id,e);setSemestre(s);}
+ public Estudiante(String n,String id,String e,int s){super(n,id,e);if(s<1||s>10)throw new IllegalArgumentException("Semestre debe estar entre 1 y 10");this.semestre=s;}
  public int getSemestre(){return semestre;}public void setSemestre(int s){if(s<1||s>10)throw new IllegalArgumentException("Semestre debe estar entre 1 y 10");semestre=s;}
  public ListaEnlazada<String> getHistorialMaterias(){return historial;}
  public Double[][] getNotas(){Double[][]c=new Double[10][20];for(int i=0;i<10;i++)c[i]=notas[i].clone();return c;}
