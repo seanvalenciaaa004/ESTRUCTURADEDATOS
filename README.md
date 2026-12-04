@@ -1,36 +1,53 @@
 # Sistema de Gestión Académica y Planificación de Rutas de Aprendizaje
 
-Proyecto de consola en **Java 17+**. No utiliza Spring Boot, Python ni bases de datos externas. Los datos se conservan en memoria durante la ejecución.
+Proyecto académico en **Java 17 o superior**, orientado a objetos y de consola. No utiliza Spring Boot, Python ni una base de datos externa.
 
 ## Compilar y ejecutar
+
 Linux/macOS:
 ```bash
-javac -encoding UTF-8 -d out $(find src/main/java -name '*.java')
+mkdir -p out
+javac --release 17 -encoding UTF-8 -d out $(find src/main/java -name "*.java")
 java -cp out principal.Main
 ```
+
 Windows PowerShell:
 ```powershell
 $files = Get-ChildItem -Recurse src/main/java -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -d out $files
+javac --release 17 -encoding UTF-8 -d out $files
 java -cp out principal.Main
 ```
 
-## Estructuras incluidas
-- `HashMap<String, Estudiante>` para localizar estudiantes por ID.
-- `TreeMap<String, Aula>` para ordenar aulas por nombre.
-- `boolean[7][24]` para disponibilidad horaria de cada aula.
-- `int[N][N]` para distancias no dirigidas entre edificios y Dijkstra.
-- `Double[10][20]` para calificaciones por semestre.
-- `Facultad[5]` como arreglo fijo.
-- Lista enlazada propia para prerrequisitos e historial.
-- Cola FIFO propia para espera y solicitudes CSV.
-- Pila para historial de acciones y navegación de reportes.
+## Funcionalidades
+- Gestión de estudiantes y materias.
+- Prerrequisitos validados por nota individual (aprobación >= 3.0) y detección de ciclos.
+- Cola de espera FIFO con promoción automática al liberar cupo.
+- Horarios por aula y reserva/liberación reversible.
+- Rutas de campus mediante matriz de adyacencia y Dijkstra.
+- Reportes por semestre, promedios y materias reprobadas.
+- Deshacer/rehacer para inscripción, cancelación, notas, horarios y eliminación de estudiantes.
+- Procesamiento CSV secuencial y navegación de reportes.
 
-## Paquetes
-`modelo`, `estructuras`, `excepciones`, `servicios` y `principal`.
+## Estructuras obligatorias
+- `HashMap<String, Estudiante>`: índice de estudiantes por ID.
+- `TreeMap<String, Aula>`: aulas ordenadas por nombre.
+- `boolean[7][24]`: horario de cada aula.
+- `int[N][N]`: matriz de distancias del campus.
+- `Double[10][20]`: notas por estudiante.
+- `Facultad[5]`: arreglo fijo.
+- Lista enlazada propia, cola FIFO propia y pilas LIFO.
+  
+La justificación de estructuras está en `documentacion/JUSTIFICACION_ESTRUCTURAS.md`; el diagrama editable UML está en `documentacion/DIAGRAMA_CLASES.puml`; el manual está en `documentacion/MANUAL_USUARIO.md`.
 
-## Formato CSV
-Una solicitud por línea: `idEstudiante,codigoMateria`. No incluir encabezado.
+## Pruebas
+Hay pruebas de regresión sin bibliotecas externas en `src/test/java/PruebasSistema.java`. La compilación automatizada para Java 17 está configurada en `.github/workflows/java.yml`.
 
-## Estado del desarrollo
-La rama de trabajo contiene el modelo, las estructuras, las excepciones, los servicios de rutas, inscripción, CSV y el menú de consola. Algunas operaciones de deshacer/rehacer requieren completar acciones inversas específicas antes de considerarse totalmente implementadas. No se ha configurado persistencia en disco.
+Compilar y ejecutar pruebas manualmente:
+```bash
+javac --release 17 -encoding UTF-8 -d out $(find src/main/java -name "*.java")
+javac --release 17 -encoding UTF-8 -cp out -d out $(find src/test/java -name "*.java")
+java -ea -cp out PruebasSistema
+```
+
+## Alcance
+Los datos se mantienen en memoria y se pierden al cerrar el programa. El CSV es un mecanismo de carga batch, no persistencia general.
