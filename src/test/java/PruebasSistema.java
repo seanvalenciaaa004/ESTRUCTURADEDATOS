@@ -1,0 +1,23 @@
+import modelo.*;import servicios.*;import excepciones.*;import java.nio.file.*;import java.util.*;
+/** Pruebas de regresion ejecutables sin dependencias externas. */
+public class PruebasSistema{
+ private static void comprobar(boolean ok,String mensaje){if(!ok)throw new AssertionError(mensaje);}
+ public static void main(String[]args)throws Exception{
+  SistemaAcademico s=new SistemaAcademico();Estudiante ana=new Estudiante("Ana Gomez","A1","ana@uni.edu",2),luis=new Estudiante("Luis Perez","L2","luis@uni.edu",1);s.registrarEstudiante(ana);s.registrarEstudiante(luis);
+  s.crearMateria(new Materia("MAT1","Matematicas",1,3));s.inscribir("A1","MAT1");
+  try{s.inscribir("L2","MAT1");throw new AssertionError("Debio quedar en espera");}catch(CupoLlenoException esperado){}
+  comprobar(s.mostrarColaEspera("MAT1").equals(List.of("L2")),"Cola FIFO");
+  comprobar("L2".equals(s.cancelarInscripcion("A1","MAT1")),"Promocion automatica");
+  comprobar(s.buscarMateria("MAT1").estaInscrito("L2"),"Inscrito promovido");
+  s.deshacer();comprobar(s.buscarMateria("MAT1").estaInscrito("A1"),"Undo cancelacion restaura titular");comprobar(s.mostrarColaEspera("MAT1").equals(List.of("L2")),"Undo devuelve promovido a espera");
+  s.rehacer();comprobar(s.buscarMateria("MAT1").estaInscrito("L2"),"Redo cancelacion repite promocion");
+  s.crearMateria(new Materia("PRE","Prerequisito",5,2));s.crearMateria(new Materia("AVZ","Avanzada",5,3));s.agregarPrerrequisito("AVZ","PRE");
+  try{s.inscribir("A1","AVZ");throw new AssertionError("Debe exigir prerrequisito");}catch(PreRequisitoNoAprobadoException esperado){}
+  s.registrarNota("A1",1,"PRE",4.0);comprobar(ana.getNota("PRE")==4.0,"Nota registrada");s.deshacer();comprobar(ana.getNota("PRE")==null,"Undo nota");s.rehacer();comprobar(ana.getNota("PRE")==4.0,"Redo nota");s.inscribir("A1","AVZ");
+  Aula aula=new Aula("101",30);s.agregarAula(aula);s.reservarHorario("101",1,8,2);comprobar(!aula.consultarDisponibilidad(1,9),"Reserva");s.deshacer();comprobar(aula.consultarDisponibilidad(1,9),"Undo reserva");s.rehacer();comprobar(!aula.consultarDisponibilidad(1,9),"Redo reserva");
+  s.eliminarEstudiante("A1");try{s.buscarEstudiante("A1");throw new AssertionError("Eliminacion");}catch(EstudianteNoEncontradoException esperado){}s.deshacer();comprobar(s.buscarEstudiante("A1")==ana,"Undo eliminacion");s.rehacer();try{s.buscarEstudiante("A1");throw new AssertionError("Redo eliminacion");}catch(EstudianteNoEncontradoException esperado){}
+  ServicioRutas rutas=new ServicioRutas();for(String b:List.of("Ingenieria","Biblioteca","Cafeteria","Rectoria","Laboratorios"))rutas.agregarEdificio(b);rutas.conectar("Ingenieria","Cafeteria",150);rutas.conectar("Cafeteria","Rectoria",180);comprobar(rutas.rutaMasCorta("Ingenieria","Rectoria").contains("330 metros"),"Dijkstra");
+  Path csv=Files.createTempFile("inscripciones",".csv");Files.writeString(csv,"L2,MAT1\\n");ProcesadorCSV.Resultado batch=new ProcesadorCSV().procesar(csv,s);comprobar(batch.exitosas()==0&&batch.fallidas().size()==1,"Batch informa estudiante eliminado");Files.deleteIfExists(csv);
+  System.out.println("OK: pruebas de estructuras, prerrequisitos, colas, Dijkstra, notas, horarios, undo/redo y eliminacion.");
+ }
+}
