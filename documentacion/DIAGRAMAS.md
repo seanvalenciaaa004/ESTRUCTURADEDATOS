@@ -1,43 +1,53 @@
-# Diagramas UML (representación textual)
+# Diagramas del sistema
+
+El diagrama UML editable de clases está en `DIAGRAMA_CLASES.puml`. Puede abrirse con PlantUML o cualquier extensión compatible.
 
 ## Herencia
 ```text
-             Persona (abstracta)
-             - nombre
-             - id
-             - email
-             + mostrarInformacion()
-                  /       \
-                 /         \
-          Estudiante       Profesor
-          - semestre       - departamento
-          - notas[][]      + mostrarInformacion()
-          - historial
-          + promedio()
+Persona (abstracta)
+├── Estudiante
+│   ├── Double[10][20] notas
+│   └── ListaEnlazada historial
+└── Profesor
+    ├── departamento
+    └── salario
 ```
 
-## Componentes
+## Componentes y estructuras
 ```text
 SistemaAcademico
- |-- HashMap<String, Estudiante>
- |-- HashMap<String, Materia>
- |-- TreeMap<String, Aula>
- |-- Facultad[5]
- |-- Pila<Runnable> (acciones)
- '-- ServicioRutas
+ ├── HashMap<String, Estudiante>
+ ├── HashMap<String, Materia>
+ ├── TreeMap<String, Aula>
+ ├── Facultad[5]
+ ├── Pila<Accion> pilaDeshacer / pilaRehacer
+ └── ServicioRutas
+      └── int[N][N] distancias
 
-Estudiante -- Double[10][20]
-Estudiante -- ListaEnlazada (historial)
-Materia ---- ListaEnlazada (prerrequisitos)
-Materia ---- Cola (espera)
-Aula ------- boolean[7][24]
-ServicioRutas -- int[N][N]
-ProcesadorCSV -- Cola (batch)
-NavegadorReportes -- Pila (atrás/adelante)
+Estudiante ── Double[10][20] notas
+Estudiante ── ListaEnlazada historial
+Materia ───── ListaEnlazada prerrequisitos
+Materia ───── Cola FIFO espera
+Aula ──────── boolean[7][24]
+ProcesadorCSV ─ Cola FIFO batch
+NavegadorReportes ─ Pila LIFO atrás/adelante
 ```
 
-## Ruta más corta
+## Flujo de inscripción
 ```text
-Origen -> inicializar distancias -> seleccionar menor no visitado
-       -> relajar vecinos -> repetir -> reconstruir camino -> destino
+Buscar estudiante y materia
+       ↓
+Validar cada prerrequisito con su nota individual (>= 3.0)
+       ↓
+¿Hay cupo? ── No ──> Encolar en espera FIFO
+       │
+      Sí
+       ↓
+Inscribir y guardar Acción reversible
+```
+
+## Dijkstra
+```text
+Origen → distancias iniciales → vértice no visitado más cercano
+       → relajar aristas → repetir → reconstruir predecesores → destino
 ```
