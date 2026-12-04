@@ -1,26 +1,26 @@
-# Justificación de estructuras de datos
+# Estructuras de datos y complejidad
 
-| Requisito del enunciado | Estructura implementada | Propósito |
+| Requisito | Implementación | Uso |
 |---|---|---|
-| Índice de estudiantes | `HashMap<String, Estudiante>` | Búsqueda por ID en tiempo promedio constante. |
-| Aulas ordenadas | `TreeMap<String, Aula>` | Mantener aulas ordenadas por nombre. |
-| Horarios | `boolean[7][24]` | Siete días y 24 horas por aula. `true` indica ocupación. |
-| Distancias | `int[N][N]` | Matriz de adyacencia de grafo no dirigido; cero indica ausencia de conexión. |
-| Notas | `Double[10][20]` | Diez semestres, hasta veinte materias por semestre. |
-| Facultades | `Facultad[5]` | Capacidad fija de cinco elementos. |
-| Prerrequisitos e historial | Lista simplemente enlazada propia | Recorrido secuencial y nodos enlazados. |
-| Espera y procesamiento batch | Cola FIFO propia | Atiende solicitudes en orden de llegada. |
-| Deshacer/rehacer y reportes | Pila LIFO | Mantiene el orden de operaciones y navegación. |
+| Horarios | `boolean[7][24]` en `Aula` | Reserva y consulta de las horas de cada día. |
+| Distancias | `int[N][N]` en `ServicioRutas` | Grafo no dirigido del campus y Dijkstra. |
+| Notas | `Double[10][20]` en `Estudiante` | Diez semestres y veinte materias por semestre. |
+| Facultades | `Facultad[5]` | Arreglo fijo de cinco facultades. |
+| Prerrequisitos e historial | `ListaEnlazada<T>` propia | Lista enlazada con nodos. |
+| Espera y batch | `Cola<T>` propia | Cola FIFO de nodos enlazados. |
+| Deshacer/rehacer y reportes | `Pila<T>` | LIFO mediante `ArrayDeque`. |
+| Índice de estudiantes | `HashMap<String, Estudiante>` | Búsqueda promedio O(1). |
+| Aulas ordenadas | `TreeMap<String, Aula>` | Orden por nombre y operaciones O(log n). |
 
-Las matrices y arreglos se construyen con arreglos nativos de Java, tal como exige el documento. Las listas y colas propias permiten evidenciar nodos y operaciones básicas. La pila utiliza `ArrayDeque` de Java como implementación LIFO.
+## Decisiones
+Las matrices y arreglos obligatorios son arreglos nativos de Java. La lista enlazada y la cola son implementaciones propias para demostrar nodos y enlaces. La pila usa `ArrayDeque`, una estructura LIFO eficiente. Los comandos deshacer/rehacer implementan las dos direcciones de cada operación mediante la interfaz `Accion`, en lugar de ejecutar dos veces una misma función inversa.
 
-## Complejidad
-- `HashMap`: O(1) promedio para consulta por clave.
-- `TreeMap`: O(log n) para consulta e inserción.
-- Cola: O(1) para encolar y desencolar.
-- Lista enlazada: O(n) para buscar y agregar al final.
+## Complejidad aproximada
+- HashMap: O(1) promedio.
+- TreeMap: O(log n).
+- Lista enlazada: O(n) para búsqueda y eliminación.
+- Cola y pila: O(1) para operaciones de extremos.
+- Consulta de horario: O(1); reserva: O(duración).
 - Dijkstra con matriz: O(V²).
-- Reserva/liberación horaria: O(duración).
 
-## Consideraciones
-La lógica de prerrequisitos verifica presencia en el historial y promedio acumulado del estudiante. Para una validación académica rigurosa, se debe asociar la calificación aprobatoria a cada código de materia. La aplicación es de memoria volátil; no hay almacenamiento persistente.
+La explicación ampliada está en `JUSTIFICACION_ESTRUCTURAS.md`.
