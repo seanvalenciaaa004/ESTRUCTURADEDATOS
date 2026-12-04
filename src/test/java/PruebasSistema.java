@@ -10,7 +10,7 @@ public class PruebasSistema{
   comprobar(s.mostrarColaEspera("MAT1").equals(List.of("L2","M3")),"Cola FIFO");
   comprobar("L2".equals(s.cancelarInscripcion("A1","MAT1")),"Promocion automatica");comprobar(s.buscarMateria("MAT1").estaInscrito("L2"),"Inscrito promovido");
   s.deshacer();comprobar(s.buscarMateria("MAT1").estaInscrito("A1"),"Undo cancelacion restaura titular");comprobar(s.mostrarColaEspera("MAT1").equals(List.of("L2","M3")),"Undo devuelve promovido al frente");
-  s.rehacer();comprobar(s.buscarMateria("MAT1").estaInscrito("L2"),"Redo cancelacion repite promocion");
+  s.rehacer();comprobar(s.buscarMateria("MAT1").estaInscrito("L2"),"Redo cancelacion repite promocion");s.eliminarEstudiante("L2");comprobar(s.buscarMateria("MAT1").estaInscrito("M3"),"Eliminar inscrito promueve siguiente");s.deshacer();comprobar(s.buscarMateria("MAT1").estaInscrito("L2"),"Undo eliminacion restaura cupos");comprobar(s.mostrarColaEspera("MAT1").equals(List.of("M3")),"Undo eliminacion restaura cola");s.rehacer();comprobar(s.buscarMateria("MAT1").estaInscrito("M3"),"Redo eliminacion promueve siguiente");
   s.crearMateria(new Materia("PRE","Prerequisito",5,2));s.crearMateria(new Materia("AVZ","Avanzada",5,3));s.agregarPrerrequisito("AVZ","PRE");
   try{s.agregarPrerrequisito("PRE","AVZ");throw new AssertionError("Debe impedir ciclos");}catch(IllegalArgumentException esperado){}
   try{s.inscribir("A1","AVZ");throw new AssertionError("Debe exigir prerrequisito");}catch(PreRequisitoNoAprobadoException esperado){}
