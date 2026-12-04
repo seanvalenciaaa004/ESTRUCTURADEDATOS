@@ -4,17 +4,17 @@ Proyecto académico en **Java 17 o superior**, orientado a objetos y de consola.
 
 ## Compilar y ejecutar
 
-Linux/macOS:
-```bash
-mkdir -p out
-javac --release 17 -encoding UTF-8 -d out $(find src/main/java -name "*.java")
-java -cp out principal.Main
-```
-
 Windows PowerShell:
 ```powershell
 $files = Get-ChildItem -Recurse src/main/java -Filter *.java | ForEach-Object { $_.FullName }
 javac --release 17 -encoding UTF-8 -d out $files
+java -cp out principal.Main
+```
+
+Linux/macOS:
+```bash
+mkdir -p out
+javac --release 17 -encoding UTF-8 -d out $(find src/main/java -name "*.java")
 java -cp out principal.Main
 ```
 
@@ -29,21 +29,29 @@ java -cp out principal.Main
 - Procesamiento CSV secuencial y navegación de reportes.
 
 ## Estructuras obligatorias
-- `HashMap<String, Estudiante>`: índice de estudiantes por ID.
-- `TreeMap<String, Aula>`: aulas ordenadas por nombre.
-- `boolean[7][24]`: horario de cada aula.
-- `int[N][N]`: matriz de distancias del campus.
-- `Double[10][20]`: notas por estudiante.
-- `Facultad[5]`: arreglo fijo.
+- HashMap<String, Estudiante>: índice de estudiantes por ID.
+- TreeMap<String, Aula>: aulas ordenadas por nombre.
+- boolean[7][24]: horario de cada aula.
+- int[N][N]: matriz de distancias del campus.
+- Double[10][20]: notas por estudiante.
+- Facultad[5]: arreglo fijo.
 - Lista enlazada propia, cola FIFO propia y pilas LIFO.
-  
-La justificación de estructuras está en `documentacion/JUSTIFICACION_ESTRUCTURAS.md`; el diagrama editable UML está en `documentacion/DIAGRAMA_CLASES.puml`; el manual está en `documentacion/MANUAL_USUARIO.md`.
+
+## Documentación
+- [Manual de usuario (Markdown)](documentacion/MANUAL_USUARIO.md)
+- [Justificación de estructuras (Markdown)](documentacion/JUSTIFICACION_ESTRUCTURAS.md)
+- [Diagrama UML editable PlantUML](documentacion/DIAGRAMA_CLASES.puml)
+- [Descripción de diagramas](documentacion/DIAGRAMAS.md)
+- [Guion de presentación de máximo 10 minutos](documentacion/GUIA_PRESENTACION.md)
+- [CSV de ejemplo](ejemplos/inscripciones.csv)
+
+Los PDF de manual, justificación y diagrama UML se entregan también como archivos descargables adjuntos a la entrega.
 
 ## Pruebas
-Hay pruebas de regresión sin bibliotecas externas en `src/test/java/PruebasSistema.java`. La compilación automatizada para Java 17 está configurada en `.github/workflows/java.yml`.
+Pruebas de regresión sin bibliotecas externas en src/test/java/PruebasSistema.java. GitHub Actions compila con Java 17 y ejecuta las pruebas en cada push a la rama de entrega.
 
-Compilar y ejecutar pruebas manualmente:
 ```bash
+mkdir -p out
 javac --release 17 -encoding UTF-8 -d out $(find src/main/java -name "*.java")
 javac --release 17 -encoding UTF-8 -cp out -d out $(find src/test/java -name "*.java")
 java -ea -cp out PruebasSistema
