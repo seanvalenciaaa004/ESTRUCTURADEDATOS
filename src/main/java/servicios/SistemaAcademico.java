@@ -13,17 +13,20 @@ public class SistemaAcademico{
  public Estudiante buscarEstudiante(String id)throws EstudianteNoEncontradoException{Estudiante e=estudiantes.get(id);if(e==null)throw new EstudianteNoEncontradoException("No existe estudiante con ID: "+id);return e;}
  public Collection<Estudiante> listarEstudiantes(){return List.copyOf(estudiantes.values());}
  public void eliminarEstudiante(String id)throws EstudianteNoEncontradoException{
-  Estudiante e=buscarEstudiante(id);Map<Materia,Boolean>inscripciones=new LinkedHashMap<>();Map<Materia,Boolean>esperas=new LinkedHashMap<>();
-  for(Materia m:materias.values()){boolean i=m.estaInscrito(id),w=m.getEspera().contiene(id);if(i||w){inscripciones.put(m,i);esperas.put(m,w);m.eliminarEstudiante(id);}}
+  Estudiante e=buscarEstudiante(id);Map<Materia,Materia.Estado> estados=new LinkedHashMap<>();
+  for(Materia m:materias.values()){Materia.Estado antes=m.capturarEstado();if(antes.inscritos().contains(id)||antes.espera().contains(id)){estados.put(m,antes);m.eliminarEstudiante(id);}}
   estudiantes.remove(id);
-  registrarAccion(new Accion(){public void deshacer(){estudiantes.put(id,e);for(Materia m:inscripciones.keySet()){if(inscripciones.get(m))m.restaurarInscrito(id);if(esperas.get(m))m.agregarEspera(id);}}
-   public void rehacer(){estudiantes.remove(id);for(Materia m:inscripciones.keySet())m.eliminarEstudiante(id);}
-   public String descripcion(){return "Eliminar estudiante "+id;}});
+  registrarAccion(new Accion(){
+   public void deshacer(){estudiantes.put(id,e);for(Map.Entry<Materia,Materia.Estado>x:estados.entrySet())x.getKey().restaurarEstado(x.getValue());}
+   public void rehacer(){estudiantes.remove(id);for(Materia m:estados.keySet())m.eliminarEstudiante(id);}
+   public String descripcion(){return "Eliminar estudiante "+id;}
+  });
  }
  public void crearMateria(Materia m){Objects.requireNonNull(m);if(materias.putIfAbsent(m.getCodigo(),m)!=null)throw new IllegalArgumentException("Materia duplicada: "+m.getCodigo());}
  public Materia buscarMateria(String c){Materia m=materias.get(c);if(m==null)throw new IllegalArgumentException("Materia inexistente: "+c);return m;}
  public Collection<Materia> listarMaterias(){return List.copyOf(materias.values());}
- public void agregarPrerrequisito(String codigo,String requisito){Materia m=buscarMateria(codigo);buscarMateria(requisito);if(codigo.equals(requisito))throw new IllegalArgumentException("Una materia no puede ser prerrequisito de si misma");if(!m.getPrerrequisitos().contiene(requisito))m.agregarPrerrequisito(requisito);}
+ public void agregarPrerrequisito(String codigo,String requisito){Materia m=buscarMateria(codigo);Materia p=buscarMateria(requisito);if(codigo.equals(requisito)||alcanza(requisito,codigo,new HashSet<>()))throw new IllegalArgumentException("El prerrequisito produciria un ciclo");if(!m.getPrerrequisitos().contiene(requisito))m.agregarPrerrequisito(requisito);}
+ private boolean alcanza(String actual,String objetivo,Set<String>visitados){if(actual.equals(objetivo))return true;if(!visitados.add(actual))return false;for(String p:buscarMateria(actual).getPrerrequisitos())if(alcanza(p,objetivo,visitados))return true;return false;}
  public void inscribir(String id,String codigo)throws Exception{
   Estudiante e=buscarEstudiante(id);Materia m=buscarMateria(codigo);
   for(String p:m.getPrerrequisitos()){Double nota=e.getNota(p);if(nota==null||nota<3.0)throw new PreRequisitoNoAprobadoException("Debe aprobar "+p+" con nota minima 3.0");}
@@ -58,7 +61,7 @@ public class SistemaAcademico{
   registrarAccion(new Accion(){public void deshacer(){for(int i=0;i<duracion;i++)a.establecerEstado(dia,hora+i,prev[i]);}public void rehacer(){a.liberar(dia,hora,duracion);}public String descripcion(){return "Liberar horario de aula "+aula;}});
  }
  public void registrarNota(String id,int semestre,String codigo,double nota)throws EstudianteNoEncontradoException{
-  Estudiante e=buscarEstudiante(id);Estudiante.NotaAnterior anterior=e.registrarNota(semestre,codigo,nota);
+  Estudiante e=buscarEstudiante(id);buscarMateria(codigo);Estudiante.NotaAnterior anterior=e.registrarNota(semestre,codigo,nota);
   registrarAccion(new Accion(){public void deshacer(){e.restaurarNota(anterior);}public void rehacer(){e.registrarNota(semestre,codigo,nota);}public String descripcion(){return "Registrar nota "+codigo+" para "+id;}});
  }
  private void registrarAccion(Accion a){pilaDeshacer.apilar(a);pilaRehacer.limpiar();}
