@@ -1,8 +1,14 @@
 @startuml
+title Sistema de Gestion Academica - Diagrama de clases
+skinparam classAttributeIconSize 0
+
 abstract class Persona {
   - nombre : String
   - id : String
   - email : String
+  + getNombre() : String
+  + getId() : String
+  + getEmail() : String
   + mostrarInformacion() : String
 }
 class Estudiante {
@@ -10,10 +16,11 @@ class Estudiante {
   - notas : Double[10][20]
   - codigos : String[10][20]
   - historial : ListaEnlazada<String>
-  + registrarNota()
-  + promedioSemestre()
-  + promedioAcumulado()
-  + reporteCompleto()
+  + registrarNota(semestre, codigo, nota)
+  + promedioSemestre(semestre) : double
+  + promedioAcumulado() : double
+  + reporteCompleto() : String
+  + mostrarInformacion() : String
 }
 class Profesor {
   - departamento : String
@@ -22,19 +29,21 @@ class Profesor {
 }
 Persona <|-- Estudiante
 Persona <|-- Profesor
+
 class SistemaAcademico {
-  - estudiantes : HashMap<String,Estudiante>
-  - materias : HashMap<String,Materia>
-  - aulas : TreeMap<String,Aula>
+  - estudiantes : HashMap<String, Estudiante>
+  - materias : HashMap<String, Materia>
+  - aulas : TreeMap<String, Aula>
   - facultades : Facultad[5]
   - pilaDeshacer : Pila<Accion>
   - pilaRehacer : Pila<Accion>
+  + registrarEstudiante()
+  + eliminarEstudiante()
   + inscribir()
   + cancelarInscripcion()
-  + eliminarEstudiante()
+  + registrarNota()
   + reservarHorario()
   + liberarHorario()
-  + registrarNota()
   + deshacer()
   + rehacer()
 }
@@ -42,35 +51,57 @@ class Materia {
   - prerrequisitos : ListaEnlazada<String>
   - inscritos : Set<String>
   - espera : Cola<String>
+  + inscribir()
+  + retirar()
+  + asignarSiguiente()
 }
 class Aula {
   - horario : boolean[7][24]
   + reservar()
   + liberar()
   + consultarDisponibilidad()
+  + establecerEstado()
 }
 class ServicioRutas {
   - distancias : int[N][N]
+  + agregarEdificio()
   + conectar()
   + rutaMasCorta()
 }
 class NavegadorReportes {
   - atras : Pila<String>
   - adelante : Pila<String>
+  + visitar()
+  + atras()
+  + adelante()
 }
 class ProcesadorCSV {
-  + procesar(Path,SistemaAcademico)
+  + procesar(Path, SistemaAcademico) : Resultado
 }
+interface Accion {
+  + deshacer()
+  + rehacer()
+  + descripcion()
+}
+class ListaEnlazada<T>
+class Cola<T>
+class Pila<T>
+class Facultad
+
 SistemaAcademico o-- Estudiante
 SistemaAcademico o-- Materia
 SistemaAcademico o-- Aula
 SistemaAcademico o-- ServicioRutas
 SistemaAcademico o-- Accion
-Estudiante --> ListaEnlazada
-Materia --> ListaEnlazada
-Materia --> Cola
-Aula --> Horario
-ServicioRutas --> MatrizAdyacencia
-ProcesadorCSV --> Cola
+Estudiante --> ListaEnlazada : historial
+Materia --> ListaEnlazada : prerrequisitos
+Materia --> Cola : espera FIFO
 NavegadorReportes --> Pila
+SistemaAcademico --> Pila : deshacer / rehacer
+ProcesadorCSV --> Cola : procesamiento batch
+SistemaAcademico --> Facultad : arreglo fijo [5]
+note right of Aula : Matriz boolean[7][24]
+note right of ServicioRutas : Matriz de adyacencia int[N][N]
+Dijkstra
+note right of Estudiante : Arreglo Double[10][20]
 @enduml
