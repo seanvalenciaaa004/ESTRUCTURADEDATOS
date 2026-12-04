@@ -1,0 +1,76 @@
+@startuml
+abstract class Persona {
+  - nombre : String
+  - id : String
+  - email : String
+  + mostrarInformacion() : String
+}
+class Estudiante {
+  - semestre : int
+  - notas : Double[10][20]
+  - codigos : String[10][20]
+  - historial : ListaEnlazada<String>
+  + registrarNota()
+  + promedioSemestre()
+  + promedioAcumulado()
+  + reporteCompleto()
+}
+class Profesor {
+  - departamento : String
+  - salario : double
+  + mostrarInformacion() : String
+}
+Persona <|-- Estudiante
+Persona <|-- Profesor
+class SistemaAcademico {
+  - estudiantes : HashMap<String,Estudiante>
+  - materias : HashMap<String,Materia>
+  - aulas : TreeMap<String,Aula>
+  - facultades : Facultad[5]
+  - pilaDeshacer : Pila<Accion>
+  - pilaRehacer : Pila<Accion>
+  + inscribir()
+  + cancelarInscripcion()
+  + eliminarEstudiante()
+  + reservarHorario()
+  + liberarHorario()
+  + registrarNota()
+  + deshacer()
+  + rehacer()
+}
+class Materia {
+  - prerrequisitos : ListaEnlazada<String>
+  - inscritos : Set<String>
+  - espera : Cola<String>
+}
+class Aula {
+  - horario : boolean[7][24]
+  + reservar()
+  + liberar()
+  + consultarDisponibilidad()
+}
+class ServicioRutas {
+  - distancias : int[N][N]
+  + conectar()
+  + rutaMasCorta()
+}
+class NavegadorReportes {
+  - atras : Pila<String>
+  - adelante : Pila<String>
+}
+class ProcesadorCSV {
+  + procesar(Path,SistemaAcademico)
+}
+SistemaAcademico o-- Estudiante
+SistemaAcademico o-- Materia
+SistemaAcademico o-- Aula
+SistemaAcademico o-- ServicioRutas
+SistemaAcademico o-- Accion
+Estudiante --> ListaEnlazada
+Materia --> ListaEnlazada
+Materia --> Cola
+Aula --> Horario
+ServicioRutas --> MatrizAdyacencia
+ProcesadorCSV --> Cola
+NavegadorReportes --> Pila
+@enduml
