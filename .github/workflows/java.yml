@@ -11,16 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configurar Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - name: Compilar fuentes
+      - name: Compilar fuentes Java 17
         run: |
           mkdir -p out
-          find src/main/java -name "*.java" -print0 | xargs -0 javac -encoding UTF-8 -d out
+          find src/main/java -name "*.java" -print0 | xargs -0 javac --release 17 -encoding UTF-8 -Xlint:all -d out
       - name: Compilar pruebas
         run: |
-          find src/test/java -name "*.java" -print0 | xargs -0 javac -encoding UTF-8 -cp out -d out
+          find src/test/java -name "*.java" -print0 | xargs -0 javac --release 17 -encoding UTF-8 -Xlint:all -cp out -d out
       - name: Ejecutar pruebas de regresion
         run: java -ea -cp out PruebasSistema
